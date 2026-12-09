@@ -130,14 +130,27 @@ function roundRectPath(ctx, x, y, w, h, r) {
 const FALLBACK_LABELS = {
   wing_left: { ja: '左サイバー羽', en: 'Cyber Wing L' },
   wing_right: { ja: '右サイバー羽', en: 'Cyber Wing R' },
-  torso: { ja: 'ボディ＆胸部アーマー', en: 'Cyber Bee Torso' },
-  head_base: { ja: 'ヘッド＆触角ベース', en: 'Helmet Head Base' },
-  eyes_open: { ja: 'サイバーアイ（開き）', en: 'Cyber Eyes Open' },
-  eyes_happy: { ja: 'スマイルアイ（閉じ）', en: 'Happy Crescent Eyes' },
-  mouth_closed: { ja: 'スマイル口（閉じ）', en: 'Smile Mouth Closed' },
-  mouth_open: { ja: 'おしゃべり口（開き）', en: 'Talking Mouth Open' },
-  crown: { ja: 'サイバー王冠', en: 'Royal Cyber Crown' },
+  torso: { ja: 'ハチ胴体ボディ', en: 'Cyber Torso' },
+  head_base: { ja: '頭部ヘルメット＋触角', en: 'Head Helmet & Antennae' },
+  eyes_open: { ja: 'シアン瞳（通常）', en: 'Cyan Eyes (Open)' },
+  eyes_happy: { ja: '笑顔目（まばたき）', en: 'Happy Eyes (Blink)' },
+  mouth_closed: { ja: 'スマイル口（閉）', en: 'Smile Mouth (Closed)' },
+  mouth_open: { ja: 'おしゃべり口（開）', en: 'Talk Mouth (Open)' },
+  crown: { ja: 'ゴールデン王冠', en: 'Golden Cyber Crown' },
   arms_banana: { ja: '腕＆ネオンバナナ', en: 'Arms & Neon Banana' },
+};
+
+const EN_DISPLAY_LABELS = {
+  wing_left: 'Cyber Wing L',
+  wing_right: 'Cyber Wing R',
+  torso: 'Cyber Torso',
+  head_base: 'Head Helmet & Antennae',
+  eyes_open: 'Cyan Eyes (Open)',
+  eyes_happy: 'Happy Eyes (Blink)',
+  mouth_closed: 'Smile Mouth (Closed)',
+  mouth_open: 'Talk Mouth (Open)',
+  crown: 'Golden Cyber Crown',
+  arms_banana: 'Arms & Neon Banana',
 };
 
 /* ============================================================================
@@ -190,6 +203,7 @@ export class CyberBeeRig {
     this.pendingDoubleBlink = false;
 
     // Interactive modes
+    this.lang = 'en';
     this.doyaTimer = 0;
     this.doyaDuration = 1.95;
     this.explodeTarget = 0;
@@ -301,6 +315,7 @@ export class CyberBeeRig {
         role,
         label: part.label || fallback.ja,
         labelEn: part.labelEn || fallback.en,
+        labelEnDisplay: EN_DISPLAY_LABELS[role] || part.labelEn || fallback.en,
         file: part.file,
         zIndex: typeof part.zIndex === 'number' ? part.zIndex : idx * 10,
         parent: part.parent || null,
@@ -456,6 +471,10 @@ export class CyberBeeRig {
     } else {
       this.hoveredCardId = null;
     }
+  }
+
+  setLanguage(lang) {
+    this.lang = lang === 'ja' ? 'ja' : 'en';
   }
 
   setCompareMode(enabled) {
@@ -1253,8 +1272,16 @@ export class CyberBeeRig {
       const badgeY = 48;
       const fixedRefX = W * 0.26;
       const fixedLiveX = W * 0.74;
-      this._drawStageBadge(ctx, fixedRefX, badgeY, 'STATIC ORIGINAL · Nano Banana 3 PNG', '#7FA3CE', 'rgba(13, 24, 56, 0.85)');
-      this._drawStageBadge(ctx, fixedLiveX, badgeY, 'LIVE 2.5D RIG · 10 RGBA LAYERS (60FPS)', '#00F0FF', 'rgba(0, 240, 255, 0.14)');
+      const refLabel =
+        this.lang === 'ja'
+          ? '原画静止画 · Nano Banana 3 PNG'
+          : 'STATIC ORIGINAL · Nano Banana 3 PNG';
+      const liveLabel =
+        this.lang === 'ja'
+          ? 'ライブ 2.5D リグ · 10枚透過レイヤー (60FPS)'
+          : 'LIVE 2.5D RIG · 10 RGBA LAYERS (60FPS)';
+      this._drawStageBadge(ctx, fixedRefX, badgeY, refLabel, '#7FA3CE', 'rgba(13, 24, 56, 0.85)');
+      this._drawStageBadge(ctx, fixedLiveX, badgeY, liveLabel, '#00F0FF', 'rgba(0, 240, 255, 0.14)');
     }
 
     ctx.restore();
@@ -1509,17 +1536,21 @@ export class CyberBeeRig {
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Bottom Footer Metadata (Japanese Name + English Name & Pixel Size)
+      // Bottom Footer Metadata (Localized Primary Title + Clean Monospace Subtitle)
       const footerTop = c.wellY + c.wellH + 6;
       const maxTextW = c.w - 18;
+      const primaryTitle = this.lang === 'ja' ? c.node.label : c.node.labelEnDisplay;
+      const metaLine =
+        this.lang === 'ja'
+          ? `${c.node.labelEn} · ${c.node.w}×${c.node.h}px`
+          : `${c.node.id} · ${c.node.w}×${c.node.h}px`;
 
       ctx.fillStyle = '#F2F9FF';
       ctx.font = '700 12.5px "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(this._fitText(ctx, c.node.label, maxTextW), c.x + c.w * 0.5, footerTop + 2);
+      ctx.fillText(this._fitText(ctx, primaryTitle, maxTextW), c.x + c.w * 0.5, footerTop + 2);
 
-      const metaLine = `${c.node.labelEn} · ${c.node.w}×${c.node.h}px`;
       ctx.fillStyle = isHovered ? '#FFE135' : '#80C8E8';
       ctx.font = '600 10px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
       ctx.fillText(this._fitText(ctx, metaLine, maxTextW), c.x + c.w * 0.5, footerTop + 22);
@@ -1536,9 +1567,16 @@ export class CyberBeeRig {
 
     // Centered top lab banner (positioned cleanly between corner tags)
     const hovered = cards.find((c) => c.node.id === this.hoveredCardId);
-    const bannerText = hovered
-      ? `INSPECTING: ${hovered.node.label} (${hovered.node.labelEn}) · parent: ${hovered.node.parent || 'root'} · Z${hovered.node.zIndex} · ${hovered.node.w}×${hovered.node.h}px`
-      : `NANO BANANA 3 · 10 NATIVE RGBA TRANSPARENT PNG LAYERS (Z10 → Z50)`;
+    let bannerText;
+    if (this.lang === 'ja') {
+      bannerText = hovered
+        ? `検査中: ${hovered.node.label} (${hovered.node.labelEn}) · 親: ${hovered.node.parent || 'root'} · Z${hovered.node.zIndex} · ${hovered.node.w}×${hovered.node.h}px`
+        : 'NANO BANANA 3 · 10枚の透過PNGレイヤー分解ビュー (Z10 → Z50)';
+    } else {
+      bannerText = hovered
+        ? `INSPECTING: ${hovered.node.labelEnDisplay} (${hovered.node.id}) · parent: ${hovered.node.parent || 'root'} · Z${hovered.node.zIndex} · ${hovered.node.w}×${hovered.node.h}px`
+        : 'NANO BANANA 3 · 10 NATIVE RGBA TRANSPARENT PNG LAYERS (Z10 → Z50)';
+    }
 
     ctx.font = '700 11px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
     const maxBannerW = Math.max(260, this.stageW - 460);

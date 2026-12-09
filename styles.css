@@ -142,7 +142,7 @@ body {
 .hud-telemetry {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -243,6 +243,54 @@ body {
   background: rgba(255, 225, 53, 0.18);
   color: var(--banana);
   box-shadow: 0 0 16px rgba(255, 225, 53, 0.3);
+}
+
+/* Compact EN / JP Language Switcher */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 8px;
+  background: rgba(7, 15, 38, 0.82);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.lang-opt {
+  height: 24px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-sub);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lang-opt:hover:not(.is-active) {
+  color: var(--text-main);
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.lang-opt.is-active {
+  background: rgba(0, 240, 255, 0.2);
+  color: var(--cyan);
+  box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.48), 0 0 10px rgba(0, 240, 255, 0.22);
+}
+
+.lang-opt:focus {
+  outline: none;
+}
+
+.lang-opt:focus-visible {
+  outline: 2px solid var(--banana);
+  outline-offset: 1px;
 }
 
 /* ==========================================================================
@@ -442,8 +490,12 @@ body {
   max-width: 1240px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 0.92fr 1.38fr 1.12fr 1.08fr;
+  grid-template-columns: 1fr 1.12fr 1.08fr 1.16fr;
   gap: 10px;
+}
+
+html[lang="ja"] .control-grid {
+  grid-template-columns: 0.92fr 1.38fr 1.12fr 1.08fr;
 }
 
 .cyber-btn {
@@ -672,7 +724,8 @@ body {
   .hud-layers {
     display: none;
   }
-  .control-grid {
+  .control-grid,
+  html[lang="ja"] .control-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
