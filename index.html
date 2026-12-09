@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Queen Bee — Live2D 2.5D Avatar Lab</title>
+  <meta name="description" content="Nano Banana 3で10層にパーツ分解したネイティブ透過PNGで動く、Live2D風サイバー女王蜂 2.5DインタラクティブアバターWebアプリ。" />
+  <meta property="og:title" content="Cyber Queen Bee — Live2D 2.5D Avatar Lab" />
+  <meta property="og:description" content="Nano Banana 3で10層にパーツ分解したネイティブ透過PNGで動く、Live2D風サイバー女王蜂 2.5DインタラクティブアバターWebアプリ。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://npulsar-droid.github.io/cyber-queen-bee/" />
+  <meta property="og:image" content="https://npulsar-droid.github.io/cyber-queen-bee/assets/reference/nano_banana3_queen_bee_alpha.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,18 58,46 32,60 6,46 6,18' fill='%23070E24' stroke='%2300F0FF' stroke-width='4'/%3E%3Cpath d='M18 40 L22 22 L32 30 L42 22 L46 40 Z' fill='%23FFE135' stroke='%2300F0FF' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='34' r='3.5' fill='%2300F0FF'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="lab-shell">
+    <!-- Top Cyber Verification HUD -->
+    <header class="hud-header" role="banner">
+      <div class="hud-brand">
+        <div class="brand-hex" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32">
+            <polygon
+              points="18,2 32,10 32,26 18,34 4,26 4,10"
+              fill="rgba(0, 240, 255, 0.1)"
+              stroke="#00F0FF"
+              stroke-width="1.8"
+            />
+            <path
+              d="M11 23 L13 13 L18 17.5 L23 13 L25 23 Z"
+              fill="#FFE135"
+              stroke="#070E24"
+              stroke-width="0.9"
+              stroke-linejoin="round"
+            />
+            <circle cx="18" cy="19.5" r="2" fill="#00F0FF" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">CYBER QUEEN BEE</h1>
+            <span class="brand-chip">NANO BANANA 3</span>
+          </div>
+          <p class="brand-sub">Live2D 2.5D Rigging &amp; Native RGBA Verification Lab</p>
+        </div>
+      </div>
+
+      <div class="hud-telemetry">
+        <div class="hud-pill hud-state" id="hud-state-pill" aria-live="polite">
+          <span class="led-dot" id="hud-state-dot"></span>
+          <span class="pill-label">STATE</span>
+          <span class="pill-value" id="hud-state-text">IDLE</span>
+        </div>
+
+        <div class="hud-pill hud-layers" id="hud-layers-pill">
+          <span class="pill-label">LAYERS</span>
+          <span class="pill-value" id="hud-layers-text">10 RGBA</span>
+          <span class="alpha-badge" id="hud-alpha-badge">α=0 OK</span>
+        </div>
+
+        <div class="hud-pill hud-fps">
+          <span class="pill-label">FPS</span>
+          <span class="pill-value" id="hud-fps-text">60</span>
+        </div>
+
+        <button
+          type="button"
+          class="hud-toggle-btn"
+          id="btn-compare"
+          aria-pressed="false"
+          title="元のNano Banana 3静止画とライブ2.5Dリグを並べて比較 (ショートカット: C)"
+        >
+          <span class="btn-icon" aria-hidden="true">🔍</span>
+          <span>原画比較</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Canvas Stage -->
+    <main class="stage-shell" id="stage-shell">
+      <canvas id="avatar-canvas" aria-label="Cyber Queen Bee Live2D 2.5D Interactive Avatar"></canvas>
+
+      <!-- Subtle non-blocking Lab HUD Corner Annotations -->
+      <div class="stage-corner stage-corner-tl" aria-hidden="true">
+        <span class="corner-tag" id="stage-mode-hint">2.5D PARALLAX TRACKING · MOVE CURSOR</span>
+      </div>
+      <div class="stage-corner stage-corner-tr" aria-hidden="true">
+        <span class="corner-metric" id="stage-rig-metric">RIG 1024×1024 · SPRING PHYSICS</span>
+      </div>
+      <div class="stage-corner stage-corner-br" aria-hidden="true">
+        <span class="corner-audio-badge" id="stage-audio-badge"></span>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div class="loading-overlay" id="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-card">
+          <div class="loading-spinner" aria-hidden="true">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring spinner-ring-inner"></div>
+          </div>
+          <div class="loading-title">INITIALIZING CYBER QUEEN RIG</div>
+          <div class="loading-subtitle" id="loading-status">Loading rig_manifest.json &amp; transparent PNG layers...</div>
+          <div class="loading-bar-track">
+            <div class="loading-bar-fill" id="loading-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Tactile Neon Control Deck -->
+    <footer class="control-deck" role="region" aria-label="アバター操作パネル">
+      <div class="control-grid">
+        <button
+          type="button"
+          class="cyber-btn btn-talk"
+          id="btn-talk"
+          aria-pressed="false"
+          data-shortcut="1"
+        >
+          <span class="btn-led" aria-hidden="true"></span>
+          <span class="btn-text" id="btn-talk-label">🗣️ おしゃべり: OFF</span>
+          <span class="btn-kbd" aria-hidden="true">1</span>
+        </button>
+
+        <button
+          type="button"
+          class="cyber-btn btn-doya"
+          id="btn-doya"
+          data-shortcut="2"
+        >
+          <span class="btn-led btn-led-gold" aria-hidden="true"></span>
+          <span class="btn-text">👑 うなずき / ドヤ顔リアクション</span>
+          <span class="btn-kbd" aria-hidden="true">2</span>
+        </button>
+
+        <button
+          type="button"
+          class="cyber-btn btn-dance"
+          id="btn-dance"
+          aria-pressed="false"
+          data-shortcut="3"
+        >
+          <span class="btn-led" aria-hidden="true"></span>
+          <span class="btn-text" id="btn-dance-label">🎵 ビート連動ダンス: OFF</span>
+          <span class="btn-kbd" aria-hidden="true">3</span>
+        </button>
+
+        <button
+          type="button"
+          class="cyber-btn btn-explode"
+          id="btn-explode"
+          aria-pressed="false"
+          data-shortcut="4"
+        >
+          <span class="btn-led" aria-hidden="true"></span>
+          <span class="btn-text" id="btn-explode-label">🧩 パーツ分解表示: OFF</span>
+          <span class="btn-kbd" aria-hidden="true">4</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
